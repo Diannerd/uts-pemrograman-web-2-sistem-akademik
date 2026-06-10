@@ -24,3 +24,15 @@ Route::middleware('auth')->group(function () {
     Route::resource('mahasiswa', MahasiswaController::class)->except(['show']);
     Route::resource('matakuliah', MatakuliahController::class)->except(['show']);
 });
+
+// proteksi halaman mahasiswa
+Route::middleware('auth')->group(function () {
+
+    Route::get('/mahasiswa/export-csv', [MahasiswaController::class, 'exportCsv'])
+        ->name('mahasiswa.export-csv');
+
+    Route::get('/mahasiswa/print', [MahasiswaController::class, 'print'])
+->name('mahasiswa.print');
+
+    Route::resource('mahasiswa', MahasiswaController::class);
+});

@@ -81,4 +81,64 @@ class MahasiswaController extends Controller implements HasMiddleware
         $mahasiswa->delete();
         return redirect()->route('mahasiswa.index')->with('success', 'Mahasiswa berhasil dihapus!');
     }
+
+    // Print CSV
+    public function exportCsv()
+    {
+        $filename= 'mahasiswas.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="'. $filename . '"',
+        ];
+
+        $callback = function() {
+
+            $file = fopen('php://output', 'w');
+
+            // Tmbahkan BOM agar karakter UTF-8 bisa terbaca dengan baik di Excel
+            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
+
+            // Header Kolom
+            fputcsv($file, [
+                'ID',
+                'NIM', 
+                'Nama', 
+                'Jurusan'], ';' );
+
+           $mahasiswas = Mahasiswa::with('jurusan')->get();
+
+            foreach ($mahasiswas as $item) {
+                    fputcsv($file, [
+                        $item->id_mahasiswa ?? $item->id,
+                        $item->nim,
+                        $item->nama,
+                        $item->jurusan->nama_jurusan ?? '',
+                    ], ';' );
+                }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    // Print PDF
+    public function print()
+    {
+        $mahasiswas = Mahasiswa::with('jurusan')->get();
+
+        return view('mahasiswa.print', compact('mahasiswas'));
+    }
+
+    // Print Excel
+    public function exportExcel()
+    {
+        $mahasiswas = Mahasiswa::with('jurusan')->get();
+
+        return response()
+            ->view('mahasiswa.excel', compact('mahasiswas'))
+            ->header('Content-Type', 'application/vnd.ms-excel')
+            ->header('Content-Disposition', 'attachment; filename="mahasiswas.xls"');
+    }
 }

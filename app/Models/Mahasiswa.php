@@ -9,7 +9,7 @@ class Mahasiswa extends Model
     protected $table = 'mahasiswas';
     protected $primaryKey = 'id_mahasiswa';
 
-    protected $fillable = ['nim', 'nama', 'id_jurusan'];
+    protected $fillable = ['nim', 'nama', 'email', 'id_jurusan'];
 
     public function jurusan()
     {
